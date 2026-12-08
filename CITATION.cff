@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "このデータベースを引用する場合は、以下の情報を用いてください。"
+title: "近代政治家書簡 年代比定データベース"
+type: dataset
+authors:
+  - family-names: "池田"
+    given-names: "さなえ"
+    affiliation: "京都府立大学大学院文学研究科"
+    orcid: "https://orcid.org/0009-0005-9627-0324"
+abstract: "刊行史料集などに収められた近代の政治家書簡のうち、年代不明の書簡について、大学の授業で行われた年代比定の成果を、その根拠・典拠とともに集めたデータベース。"
+keywords:
+  - 日本近代史
+  - 書簡
+  - 年代比定
+  - 品川弥二郎関係文書
+license: CC-BY-4.0
+url: "https://meiji-letters-dating.github.io/nendai-db/"
+repository-code: "https://github.com/meiji-letters-dating/nendai-db"
+version: "1.0.0"
+date-released: "2026-12-08"

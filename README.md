@@ -9,6 +9,9 @@
 | `index.html` | サイトの画面。`data.json` を読み込んで表示する |
 | `data.json` | 公開するデータ。`convert.py` で管理用Excelから作る |
 | `convert.py` | 管理用Excel → `data.json` の変換スクリプト |
+| `LICENSE` | プログラムの利用条件（MITライセンス） |
+| `LICENSE-DATA.md` | データの利用条件（CC BY 4.0）と出典の表示 |
+| `CITATION.cff` | 引用のための書誌情報（GitHubとZenodoが読み取る） |
 
 **管理用Excel（`年代比定データ_管理用.xlsx`）はこのリポジトリに入れない。** 申請者の連絡先、未審査のデータ、氏名公開に同意していない学生の名前が入っているため。
 
@@ -42,3 +45,8 @@ python -m http.server 8000
 - 翻刻本文は掲載しない。書誌情報と、比定の根拠・典拠のみを掲載する
 - 推定者（学生）の氏名は、本人の同意がある場合のみ掲載する（管理用Excelの「氏名公開同意＝有」）
 - 申請者の連絡先は掲載しない（`convert.py` が書き出さない）
+
+## 利用条件
+
+- データ（`data.json`）：CC BY 4.0（`LICENSE-DATA.md`）
+- プログラム（`index.html`・`convert.py`）：MITライセンス（`LICENSE`）

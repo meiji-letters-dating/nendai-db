@@ -119,6 +119,7 @@ footer p{margin:0 0 8px}
   <a href="#sources" data-v="sources">典拠から探す</a>
   <a href="#stats" data-v="stats">集計</a>
   <a href="#about" data-v="about">このデータベースについて</a>
+  <a href="#terms" data-v="terms">利用条件</a>
 </div></nav>
 
 <main>
@@ -175,6 +176,37 @@ footer p{margin:0 0 8px}
   <p>他大学の授業の成果の登録を受け付ける予定です。申請の方法は準備中です。</p>
   <h2>利用にあたって</h2>
   <p>試作版のため、内容は今後修正されることがあります。引用・利用の際は必ず原典を確認してください。</p>
+</div></section>
+<section class="band" id="v-terms" hidden><div class="wrap about">
+  <h2>利用条件</h2>
+  <p>このデータベースのデータは、出典を表示すれば誰でも自由に利用できます。</p>
+  <ul>
+    <li><b>データ</b>（各書簡の比定、比定の根拠、典拠の一覧）は、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）</a>で提供します。</li>
+    <li><b>プログラム</b>（このサイトの画面と、データの変換スクリプト）は、MITライセンスで提供します。</li>
+  </ul>
+  <h2>著作権</h2>
+  <ul>
+    <li>データベース全体の編集（データの選択と配列）の著作権は、編者の池田さなえにあります。</li>
+    <li>個々の比定は、推定者（学生）と、その授業の担当教員の成果です。比定の根拠の文章は、担当教員が学生のレジュメをもとに要約・編集したものです。</li>
+    <li>他大学の授業から申請されたデータは、申請した担当教員が、CC BY 4.0で公開することに同意したうえで掲載しています。</li>
+    <li>典拠に挙げた文献や史料集の著作権は、それぞれの著作権者にあります。このデータベースは史料の翻刻本文を掲載していません。</li>
+  </ul>
+  <h2>引用のしかた</h2>
+  <p>データベース全体を引用する場合：</p>
+  <p class="tnote">池田さなえ編「近代政治家書簡 年代比定データベース」（<span id="site-url"></span>、閲覧日）</p>
+  <p>個々の比定を引用する場合は、あわせて史料集名・書簡番号と、推定者・担当教員・開講機関・授業名・年度を示してください。</p>
+  <p>例：池田さなえ編「近代政治家書簡 年代比定データベース」所収「田中芳男10」（推定者：〇〇、担当教員：池田さなえ、京都府立大学大学院文学研究科「日本文化史特殊研究Ⅱ」2026年度）</p>
+  <h2>ご利用にあたっての注意</h2>
+  <ul>
+    <li>掲載している比定は授業の成果であり、その正しさを保証するものではありません。研究に利用する際は、必ず原典と典拠を確認してください。</li>
+    <li>内容は予告なく修正・追加することがあります。</li>
+  </ul>
+  <h2>個人情報の取り扱い</h2>
+  <ul>
+    <li>推定者（学生）の氏名は、本人の同意がある場合にのみ掲載しています。</li>
+    <li>登録の申請で受け取った申請者の連絡先は、申請の審査と連絡にのみ使い、サイトには掲載しません。</li>
+    <li>掲載内容の修正や削除のお申し出は、お問い合わせフォーム（準備中）で受け付けます。</li>
+  </ul>
 </div></section>
 </main>
 
@@ -336,7 +368,7 @@ document.getElementById("foot").innerHTML=`<p>収録：書簡${LT.length}通・�
 
 /* views via hash */
 const byId=Object.fromEntries(LT.map(l=>[l.id,l]));
-const VIEWS=["letters","sources","stats","about"];
+const VIEWS=["letters","sources","stats","about","terms"];
 const show=()=>{const h=location.hash.slice(1);
   const v=VIEWS.includes(h)?h:"letters";
   for(const n of VIEWS)document.getElementById("v-"+n).hidden=n!==v;
@@ -345,6 +377,7 @@ const show=()=>{const h=location.hash.slice(1);
     for(const b of document.querySelectorAll(".chip"))b.setAttribute("aria-pressed","false");draw();
     const r=document.getElementById(h);if(r)r.scrollIntoView({block:"start"});}
 };
+{const u=document.getElementById("site-url");if(u)u.textContent=location.origin+location.pathname;}
 window.addEventListener("hashchange",show);
 draw();drawS();show();
 }).catch(()=>{document.getElementById("list").innerHTML='<div class="empty">データ（data.json）を読み込めませんでした。時間をおいて再読み込みしてください。</div>';});

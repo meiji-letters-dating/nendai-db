@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近代政治家書簡 年代比定データベース</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research tool for historians and graduate students, calm and exact
+   IDEA a scholar's card catalogue of letters laid along a year ruler
+   PICTURE every letter as a row on a shared year axis: each class's estimate as a hatched span, the confirmed date as a solid bar
+   COLOUR indigo field for the header, white paper, vermilion seal accent for estimates and mismatches
+   TYPE Noto Serif JP for titles, Noto Sans JP for text
+   LAYOUT indigo band with title and figures, tabs, filters, then the timeline list; phone stacks info above each bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1226);--ink:light-dark(#151a2e,#e7e9f3);--mute:light-dark(#5b6178,#a4a9c0);
+--ai:light-dark(#1f2d6b,#8ea2f0);--band:#1f2d6b;--bandink:#f4f5fb;--shu:light-dark(#c8331c,#ff7a62);
+--line:light-dark(#dfe2ec,#2a3050);--soft:light-dark(#f4f5fa,#161b33);--chip:light-dark(#e9ecf7,#232a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink)}
+h1,h2{font-family:"Noto Serif JP",serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}
+h2{font-size:22px;margin-bottom:12px}
+.sub{margin:10px 0 0;opacity:.88;max-width:62em}
+.proto{display:inline-block;margin-top:14px;padding:2px 10px;border:1px solid rgba(255,255,255,.5);border-radius:3px;font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:2px;margin-top:24px;background:rgba(255,255,255,.18)}
+.figs div{background:var(--band);padding:10px 14px 4px 0}
+.figs b{display:block;font-family:"Noto Serif JP",serif;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.figs span{font-size:13px;opacity:.85}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px;padding-inline:max(5vw,16px)}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;font-weight:500;min-height:44px}
+nav a[aria-current]{color:var(--ink);border-color:var(--shu)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.filters .wide{grid-column:span 2}
+label.f{display:block;font-size:13px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.row:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.yr{display:flex;gap:6px;align-items:center}.yr input{width:6em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.chips small{color:var(--mute);margin-right:4px}
+button.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 12px;min-height:36px;cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:20px 0 6px;color:var(--mute);font-size:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:10px;vertical-align:middle;margin-right:6px}
+.est{background:repeating-linear-gradient(135deg,var(--shu) 0 2px,transparent 2px 5px);border:1px solid var(--shu)}
+.cf{background:var(--ai)}
+.axis,.row{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:16px}
+.axis{position:sticky;top:45px;background:var(--bg);z-index:4;border-bottom:1px solid var(--line);padding:6px 0;font-size:13px;color:var(--mute)}
+.ticks{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row{scroll-margin-top:96px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--soft)}
+.info b{font-size:17px}
+.info .c{color:var(--mute);font-size:13px;display:block}
+.info .o{color:var(--mute);font-size:13px;margin-left:6px;white-space:nowrap}
+.info .d{color:var(--ai);font-weight:700;font-size:15px}
+.badge{display:inline-block;font-size:12px;padding:0 8px;border-radius:3px;margin-left:6px;background:var(--chip);color:var(--ink);white-space:nowrap;font-weight:500}
+.badge.x{background:var(--shu);color:var(--bg)}
+.track{position:relative;align-self:center;background:var(--grid,none)}
+.pair{position:relative;height:40px}
+.pair+.pair{border-top:1px dashed var(--line)}
+.bar{position:absolute;height:13px;border-radius:2px;min-width:6px}
+.bar.est{top:5px}.bar.cf{top:22px}
+.bar.open{border-radius:0 2px 2px 0;background:linear-gradient(90deg,transparent,var(--ai) 60%)}
+.detail{grid-column:1/-1;cursor:auto;padding:4px 0 8px;display:none}
+.row.open .detail{display:block}
+.lhead{font-size:14px;color:var(--mute);margin:0 0 10px}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;background:var(--soft);border-radius:6px;padding:20px}
+.det+.det{margin-top:12px}
+.who{grid-column:1/-1;font-weight:700;color:var(--ai);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:-12px}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.det h3{font-size:15px;margin:18px 0 6px}.det h3:first-child{margin-top:0}
+.det p{margin:0 0 6px;font-size:15px}
+.tnote{border-left:3px solid var(--ai);padding-left:12px}
+.srcs{list-style:none;padding:0;margin:0 0 10px;font-size:14px}
+.srcs li{padding:6px 0;border-bottom:1px dotted var(--line)}
+.m{color:var(--mute);font-size:13px}
+a{color:var(--ai);overflow-wrap:anywhere}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.doc .n{font-family:"Noto Serif JP",serif;font-size:22px;color:var(--ai);white-space:nowrap}
+.lk{display:inline-block;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ai);border-radius:3px;padding:2px 8px;margin:4px 6px 0 0;cursor:pointer;min-height:30px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:32px 40px}
+.hb{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb .t{height:16px;background:var(--chip);border-radius:2px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--ai)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums}
+.hb.x .t i{background:var(--shu)}
+.note{color:var(--mute);font-size:14px;max-width:62em}
+.about{max-width:46em}.about p,.about li{font-size:16px}.about h2{margin-top:28px}.about h2:first-child{margin-top:0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer p{margin:0 0 8px}
+.copy{color:var(--ink);line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:860px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.det{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs div:last-child:nth-child(odd){grid-column:1/-1}.filters{grid-template-columns:minmax(0,1fr)}.filters .wide{grid-column:auto}.axis,.row{grid-template-columns:minmax(0,1fr);gap:6px}.axis .lab{display:none}.hb{grid-template-columns:7.5em minmax(0,1fr) 2.5em}dl{grid-template-columns:5.5em minmax(0,1fr)}.det{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:left .3s,width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>近代政治家書簡<br>年代比定データベース</h1>
+  <p class="sub">刊行史料集などに収められた近代の政治家書簡のうち、年代不明の書簡について、大学の授業で行われた年代比定の成果を、その根拠・典拠とともに集めたものです。</p>
+  <span class="proto">試作版</span>
+  <div class="figs" id="figs"></div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#letters" data-v="letters">書簡を探す</a>
+  <a href="#sources" data-v="sources">典拠から探す</a>
+  <a href="#stats" data-v="stats">集計</a>
+  <a href="#about" data-v="about">このデータベースについて</a>
+</div></nav>
+
+<main>
+<section class="band" id="v-letters"><div class="wrap">
+  <div class="filters">
+    <label class="f wide" for="q">キーワード（書簡番号・差出人・根拠・典拠など）<input id="q" type="search" placeholder="例：官報、尊攘堂、服部長七"></label>
+    <label class="f" for="col">史料集・史料群<select id="col"><option value="">すべて</option></select></label>
+    <label class="f" for="snd">差出人<select id="snd"><option value="">すべて</option></select></label>
+    <label class="f" for="inst">比定した授業の開講機関<select id="inst"><option value="">すべて</option></select></label>
+    <div><label class="f" for="y1">確定年（西暦）の範囲</label>
+      <div class="yr"><input id="y1" type="number" inputmode="numeric" min="1850" max="1950" placeholder="1877"><span>〜</span><input id="y2" type="number" inputmode="numeric" min="1850" max="1950" placeholder="1900"></div></div>
+  </div>
+  <div class="chips" id="cc"><small>担当教員の確度</small></div>
+  <div class="chips" id="mc"><small>学生の推定との関係</small></div>
+  <div class="meta"><span id="count"></span>
+    <label class="f" for="sort" style="display:flex;gap:8px;align-items:center">並べ方<select id="sort" style="width:auto"><option value="year">確定年の順</option><option value="no">史料集の掲載順</option></select></label>
+    <span class="legend"><span><i class="est"></i>学生の推定</span><span><i class="cf"></i>担当教員の確定</span></span></div>
+  <div class="axis"><span class="lab">書簡（行を押すと根拠と典拠を表示）</span><div class="ticks" id="ticks"></div></div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="v-sources" hidden><div class="wrap">
+  <h2>典拠から探す</h2>
+  <p class="note">年代比定に使われた文献の一覧です。同じ文献を使った書簡がまとめて見られます。数字はその文献を使った書簡の数です。</p>
+  <div class="filters">
+    <label class="f wide" for="sq">文献名で絞り込む<input id="sq" type="search" placeholder="例：官報、国史大辞典、大阪朝日新聞"></label>
+    <label class="f" for="su">用途<select id="su"><option value="">すべて</option><option>年代の根拠</option><option>人物・語句の比定</option><option>背景説明</option></select></label>
+  </div>
+  <div class="meta"><span id="scount"></span></div>
+  <div id="slist"></div>
+</div></section>
+
+<section class="band" id="v-stats" hidden><div class="wrap">
+  <h2>集計</h2>
+  <div class="stats" id="stats"></div>
+  <p class="note" style="margin-top:28px">「確定」は各授業の担当教員が学生の比定と典拠を検討したうえでの判断です。「学生の推定との関係」は、確定した年の範囲と学生が推定した年の範囲を比べたものです。</p>
+</div></section>
+
+<section class="band" id="v-about" hidden><div class="wrap about">
+  <h2>このデータベースについて</h2>
+  <p>大学の史料講読や演習では、年代不明書簡の年代比定や人物の特定といった地道な作業が続けられてきました。しかしその成果の多くは授業の中だけで終わり、同じ書簡の年代を別の場所で一から調べ直すことが繰り返されています。このデータベースは、そうした授業の成果を根拠・典拠とともに蓄積し、研究と教育の共通の基盤とすることを目指しています。</p>
+  <p>あわせて、この授業には、国立国会図書館デジタルコレクションをはじめとする史料の電子公開の進展が、歴史研究にどのような恩恵をもたらしたかを確かめる意味もあります。全文検索が可能になったことで、人名や事項から関連史料にたどり着く速度は大きく向上しました。とりわけ、所蔵資料の少ない地方の大学で学ぶ学生・院生や研究者にとって、その恩恵は大きいと考えられます。各比定に付した典拠と、その発見経路・閲覧媒体の記録は、その効果を検証するための材料にもなります。</p>
+  <h2>史料の電子公開がもたらしたもの</h2>
+  <p>このデータベースのもとになった授業には、もう一つのねらいがあります。国立国会図書館デジタルコレクションの全文検索をはじめとする史料の電子公開の進展によって、図書館の蔵書が少ない地方の大学の学生・院生や研究者が、どれだけの恩恵を受けたのかを確かめることです。</p>
+  <p>そのため、各比定の典拠には、その文献を閲覧した媒体を記録しています。今後は、その文献にどうやってたどり着いたか（全文検索で見つけたのか、辞典や先行研究から探したのか）もあわせて記録し、検証の材料として蓄積していきます。</p>
+  <h2>掲載の基準</h2>
+  <ul>
+    <li>各授業の担当教員が確定した比定のうち、管理者が比定の内容まで審査して承認したものを掲載しています。</li>
+    <li>同じ書簡について複数の授業の比定がある場合は、すべて並べて掲載します。</li>
+    <li>史料の翻刻本文は掲載していません。書誌情報と、比定の根拠・典拠のみを掲載しています。</li>
+    <li>推定者（学生）の氏名は、本人の同意がある場合のみ掲載しています。</li>
+  </ul>
+  <h2>授業の成果の登録申請</h2>
+  <p>他大学の授業の成果の登録を受け付ける予定です。申請の方法は準備中です。</p>
+  <h2>利用にあたって</h2>
+  <p>試作版のため、内容は今後修正されることがあります。引用・利用の際は必ず原典を確認してください。</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><div id="foot"></div>
+  <p class="copy">このサイトは、京都府立大学大学院文学研究科で2025〜2026年度に開講した授業（担当教員：池田さなえ）の成果の一部をもとに、担当教員池田が開発したものです。</p>
+  <p class="copy">©池田さなえ「近代政治家書簡 年代比定データベース」</p>
+</div></footer>
+
+<script>
+fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(DATA=>{
+const LT=DATA.letters, S=DATA.sources;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wa=y=>y<1912?["明治",y-1867]:y<1926?["大正",y-1911]:["昭和",y-1925];
+const wy=y=>{const[e,n]=wa(y);return `${e}${n}年`};
+const yr=(a,b)=>{
+  if(b==null)return "—";
+  if(a==null)return `${wy(b)}以前（〜${b}）`;
+  if(a===b)return `${wy(a)}（${a}）`;
+  const[ea,na]=wa(a),[eb,nb]=wa(b);
+  return ea===eb?`${ea}${na}〜${nb}年（${a}〜${b}）`:`${wy(a)}〜${wy(b)}（${a}〜${b}）`;
+};
+const REL=["一致","確定が推定の範囲内","一部重なる","外れ","未照合"];
+const rel=e=>{
+  if(e.t2==null||e.s2==null)return "未照合";
+  const t1=e.t1??-1e9, s1=e.s1??-1e9;
+  if(t1===s1&&e.t2===e.s2)return "一致";
+  if(t1>=s1&&e.t2<=e.s2)return "確定が推定の範囲内";
+  if(t1<=e.s2&&e.t2>=s1)return "一部重なる";
+  return "外れ";
+};
+const CONF=["確定","有力","範囲推定","保留"];
+const USE=["年代の根拠","人物・語句の比定","背景説明"];
+const ESTS=[];
+LT.forEach((l,i)=>{l.id="L"+(i+1);l.order=i;
+  for(const e of l.ests){e.rel=rel(e);e.src=S.filter(s=>s.lid===e.id);e.letter=l;ESTS.push(e);}
+  const ts=l.ests.filter(e=>e.t2!=null);
+  l.t1=ts.length?Math.min(...ts.map(e=>e.t1??-1e9)):null; if(l.t1===-1e9)l.t1=null;
+  l.t2=ts.length?Math.max(...ts.map(e=>e.t2)):null;
+  l.split=new Set(ts.map(e=>`${e.t1}-${e.t2}`)).size>1;
+  l.hay=[l.no,l.sender,l.to,l.orig,l.col,...l.ests.flatMap(e=>[e.basis,e.tnote,e.note,e.by,e.inst,e.course,e.teacher,...e.src.map(s=>s.doc+" "+(s.note||""))])].join(" ").toLowerCase();
+});
+
+/* figures */
+const exact=ESTS.filter(e=>e.t2!=null&&e.t1===e.t2).length;
+const agree=ESTS.filter(e=>e.rel==="一致"||e.rel==="確定が推定の範囲内").length;
+const nInst=new Set(ESTS.map(e=>e.inst)).size, nCol=new Set(LT.map(l=>l.col)).size;
+document.getElementById("figs").innerHTML=[[LT.length,"書簡"],[nCol,"史料集・史料群"],[nInst,"参加した大学"],[S.length,"典拠"],[`${agree}/${ESTS.length}`,"確定が学生の推定と合致"]]
+  .map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
+
+/* axis */
+const ys=ESTS.flatMap(e=>[e.s1,e.s2,e.t1,e.t2]).filter(v=>v!=null);
+const Y0=Math.min(...ys)-1, Y1=Math.max(...ys)+1, SPAN=Y1-Y0+1;
+const pct=y=>(y-Y0)/SPAN*100;
+const step=SPAN>40?10:5;
+{let g=Y0;while(g%step)g++;let tk="",gr=[];
+ for(let y=g;y<=Y1;y+=step){const p=pct(y);tk+=`<span style="left:${p}%">${y}</span>`;
+   gr.push(`linear-gradient(90deg,transparent calc(${p}% - 1px),var(--line) calc(${p}% - 1px),var(--line) ${p}%,transparent ${p}%)`);}
+ document.getElementById("ticks").innerHTML=tk;document.documentElement.style.setProperty("--grid",gr.join(","));}
+
+/* filter controls */
+const opts=(id,vals)=>{document.getElementById(id).innerHTML+=[...new Set(vals)].filter(Boolean).sort((a,b)=>a.localeCompare(b,"ja")).map(v=>`<option>${esc(v)}</option>`).join("")};
+opts("col",LT.map(l=>l.short));opts("snd",LT.map(l=>l.sender));opts("inst",ESTS.map(e=>e.inst));
+const st={c:new Set(),m:new Set(),open:null};
+const chips=(id,vals,set,get)=>{const el=document.getElementById(id);
+  el.innerHTML+=vals.map(v=>`<button class="chip" type="button" aria-pressed="false" data-v="${esc(v)}">${esc(v)} <span>${ESTS.filter(e=>get(e)===v).length}</span></button>`).join("");
+  el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.v;
+    set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));draw();});};
+chips("cc",CONF.filter(c=>ESTS.some(e=>e.tconf===c)),st.c,e=>e.tconf);
+chips("mc",REL.filter(r=>ESTS.some(e=>e.rel===r)),st.m,e=>e.rel);
+
+const bar=(a,b,cls)=>{if(b==null)return "";
+  if(a==null)return `<span class="bar ${cls} open" style="left:0;width:${pct(b+1)}%"></span>`;
+  return `<span class="bar ${cls}" style="left:${pct(a)}%;width:${(b-a+1)/SPAN*100}%"></span>`;};
+const page=l=>[l.vol!=null?`第${esc(l.vol)}巻`:"",l.page!=null?`${esc(l.page)}頁`:""].filter(Boolean).join(" ");
+const srcHTML=list=>USE.map(u=>{const xs=list.filter(s=>s.use===u);if(!xs.length)return "";
+  return `<h3>${u}（${xs.length}）</h3><ul class="srcs">${xs.map(s=>{
+    const loc=s.loc?(/^https:\/\//.test(s.loc)?`<a href="${esc(s.loc)}" target="_blank" rel="noopener">${esc(s.loc)}</a>`:esc(s.loc)):"";
+    return `<li>${esc(s.doc)}${loc?`　${loc}`:""}<div class="m">${[s.route,s.med,s.note].filter(Boolean).map(esc).join("｜")}</div></li>`}).join("")}</ul>`}).join("")||"<p>典拠の記載はありません（封筒の表記などによる判断）。</p>";
+const who=e=>[e.inst,e.dept,e.course&&`「${e.course}」`,e.fy&&`${e.fy}年度`].filter(Boolean).map(esc).join(" ");
+const estHTML=e=>`<div class="det">
+  <div class="who">${who(e)}　担当教員：${esc(e.teacher||"—")}</div>
+  <div><dl>
+    <dt>確定</dt><dd><b>${yr(e.t1,e.t2)}</b>${e.tmd?` ${esc(e.tmd)}`:""}<br>確度：${esc(e.tconf||"—")}</dd>
+    <dt>学生の推定</dt><dd>${yr(e.s1,e.s2)}<br>確度：${esc(e.sconf||"—")}</dd>
+    <dt>推定との関係</dt><dd>${esc(e.rel)}</dd>
+    <dt>推定者</dt><dd>${esc(e.by||"非表示")}</dd>
+  </dl>
+  ${e.tnote?`<h3>担当教員コメント</h3><p class="tnote">${esc(e.tnote)}</p>`:""}
+  </div>
+  <div><h3>比定の根拠（学生）</h3><p>${esc(e.basis)}</p>
+  ${e.note?`<p class="m">備考：${esc(e.note)}</p>`:""}
+  ${srcHTML(e.src)}</div></div>`;
+const dateLabel=l=>{
+  if(l.t2==null)return "未確定";
+  if(l.split)return "比定が分かれている";
+  const e=l.ests.find(x=>x.t2!=null);
+  return e.t1===e.t2?`${wy(e.t2)}${e.tmd&&/月/.test(e.tmd)?esc(e.tmd):""}`:yr(e.t1,e.t2).replace(/（.*/,"");};
+const rowHTML=l=>{const rels=[...new Set(l.ests.map(e=>e.rel))];
+  return `<div class="row${st.open===l.id?" open":""}" id="${esc(l.id)}" tabindex="0" role="button" aria-expanded="${st.open===l.id}">
+  <div class="info"><span class="c">${esc(l.short)}</span><b>${esc(l.no)}</b><span class="o">${esc(l.orig)}</span><br>
+    <span class="d">${dateLabel(l)}</span>${l.ests.length>1?`<span class="badge">比定${l.ests.length}件</span>`:""}${rels.map(r=>`<span class="badge${r==="外れ"?" x":""}">${esc(r)}</span>`).join("")}</div>
+  <div class="track">${l.ests.map(e=>`<div class="pair">${bar(e.s1,e.s2,"est")}${bar(e.t1,e.t2,"cf")}</div>`).join("")}</div>
+  <div class="detail">
+    <p class="lhead">${esc(l.col)}${page(l)?` ${page(l)}`:""}　差出人：${esc(l.sender)}　宛先：${esc(l.to)}　原記載：${esc(l.orig)}</p>
+    ${l.ests.map(estHTML).join("")}
+  </div></div>`;};
+
+const val=id=>document.getElementById(id).value;
+const draw=()=>{
+  const q=val("q").trim().toLowerCase(), c=val("col"), sd=val("snd"), ins=val("inst");
+  const a=parseInt(val("y1")),b=parseInt(val("y2"));
+  const okE=e=>(!st.c.size||st.c.has(e.tconf))&&(!st.m.size||st.m.has(e.rel))&&(!ins||e.inst===ins)
+    &&(isNaN(a)||(e.t2!=null&&e.t2>=a))&&(isNaN(b)||(e.t2!=null&&(e.t1??e.t2)<=b));
+  let xs=LT.filter(l=>(!q||q.split(/\s+/).every(w=>l.hay.includes(w)))&&(!c||l.short===c)&&(!sd||l.sender===sd)&&l.ests.some(okE));
+  xs=[...xs].sort(val("sort")==="year"?(x,y)=>((x.t1??x.t2??9999)-(y.t1??y.t2??9999))||((x.t2??9999)-(y.t2??9999)):(x,y)=>x.order-y.order);
+  document.getElementById("count").textContent=`${xs.length}通を表示（全${LT.length}通）`;
+  document.getElementById("list").innerHTML=xs.length?xs.map(rowHTML).join(""):`<div class="empty">条件に合う書簡がありません。条件を減らしてください。</div>`;
+};
+for(const id of ["q","col","snd","inst","y1","y2","sort"])document.getElementById(id).addEventListener("input",draw);
+const toggle=row=>{st.open=st.open===row.id?null:row.id;
+  for(const r of document.querySelectorAll(".row")){const o=r.id===st.open;r.classList.toggle("open",o);r.setAttribute("aria-expanded",o)}
+  if(st.open)history.replaceState(null,"","#"+st.open);};
+const list=document.getElementById("list");
+list.addEventListener("click",ev=>{if(ev.target.closest(".detail"))return;const r=ev.target.closest(".row");if(r)toggle(r);});
+list.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList.contains("row")){ev.preventDefault();toggle(ev.target);}});
+
+/* sources view */
+const byEst=Object.fromEntries(ESTS.map(e=>[e.id,e]));
+const docs=new Map();
+for(const s of S){if(!docs.has(s.doc))docs.set(s.doc,[]);docs.get(s.doc).push(s);}
+const drawS=()=>{
+  const q=val("sq").trim().toLowerCase(),u=val("su");
+  const xs=[...docs.entries()].map(([doc,items])=>({doc,its:items.filter(s=>!u||s.use===u)}))
+    .filter(d=>d.its.length&&(!q||d.doc.toLowerCase().includes(q)))
+    .map(d=>({...d,ls:[...new Set(d.its.map(s=>byEst[s.lid].letter))]}))
+    .sort((a,b)=>b.ls.length-a.ls.length||a.doc.localeCompare(b.doc,"ja"));
+  document.getElementById("scount").textContent=`${xs.length}件の文献`;
+  document.getElementById("slist").innerHTML=xs.length?xs.map(d=>`<div class="doc"><div>${esc(d.doc)}
+      <div class="m">${[...new Set(d.its.map(s=>s.use))].map(esc).join("・")}｜${[...new Set(d.its.map(s=>s.med).filter(Boolean))].map(esc).join("・")}</div>
+      <div>${d.ls.map(l=>`<button class="lk" type="button" data-go="${esc(l.id)}">${esc(l.no)}</button>`).join("")}</div></div><div class="n">${d.ls.length}</div></div>`).join("")
+    :`<div class="empty">該当する文献がありません。</div>`;
+};
+for(const id of ["sq","su"])document.getElementById(id).addEventListener("input",drawS);
+document.getElementById("slist").addEventListener("click",ev=>{const b=ev.target.closest("[data-go]");if(b)location.hash=b.dataset.go;});
+
+/* stats */
+const hb=(rows,tot,xKey)=>rows.map(([k,v])=>`<div class="hb${k===xKey?" x":""}"><span>${esc(k)}</span><span class="t"><i style="width:${tot?v/tot*100:0}%"></i></span><span class="v">${v}</span></div>`).join("");
+const cnt=(arr,keys)=>(keys||[...new Set(arr)]).map(k=>[k,arr.filter(x=>x===k).length]).filter(([k,v])=>k&&v).sort((a,b)=>keys?0:b[1]-a[1]);
+document.getElementById("stats").innerHTML=`
+ <div><h2>史料集・史料群</h2>${hb(cnt(LT.map(l=>l.short)),LT.length)}</div>
+ <div><h2>比定した授業の開講機関</h2>${hb(cnt(ESTS.map(e=>e.inst)),ESTS.length)}</div>
+ <div><h2>学生の推定との関係</h2>${hb(cnt(ESTS.map(e=>e.rel),REL),ESTS.length,"外れ")}</div>
+ <div><h2>担当教員の確度</h2>${hb(cnt(ESTS.map(e=>e.tconf),CONF),ESTS.length)}</div>
+ <div><h2>典拠の用途</h2>${hb(cnt(S.map(s=>s.use),USE),S.length)}</div>
+ <div><h2>典拠を閲覧した媒体</h2>${hb(cnt(S.map(s=>s.med)),S.length)}</div>
+ ${S.some(s=>s.route)?`<div><h2>典拠の発見経路</h2>${hb(cnt(S.map(s=>s.route)),S.filter(s=>s.route).length)}</div>`:""}`;
+
+document.getElementById("foot").innerHTML=`<p>収録：書簡${LT.length}通・比定${ESTS.length}件・典拠${S.length}件（データ更新 ${esc(DATA.built)}）。試作版のため、内容は今後修正されることがあります。引用・利用の際は必ず原典を確認してください。</p>`;
+
+/* views via hash */
+const byId=Object.fromEntries(LT.map(l=>[l.id,l]));
+const VIEWS=["letters","sources","stats","about"];
+const show=()=>{const h=location.hash.slice(1);
+  const v=VIEWS.includes(h)?h:"letters";
+  for(const n of VIEWS)document.getElementById("v-"+n).hidden=n!==v;
+  for(const a of document.querySelectorAll("nav a"))a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  if(byId[h]){st.open=h;for(const k of ["q","col","snd","inst","y1","y2"])document.getElementById(k).value="";st.c.clear();st.m.clear();
+    for(const b of document.querySelectorAll(".chip"))b.setAttribute("aria-pressed","false");draw();
+    const r=document.getElementById(h);if(r)r.scrollIntoView({block:"start"});}
+};
+window.addEventListener("hashchange",show);
+draw();drawS();show();
+}).catch(()=>{document.getElementById("list").innerHTML='<div class="empty">データ（data.json）を読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
+</script>
+</body>
+</html>
